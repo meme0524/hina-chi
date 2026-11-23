@@ -3,27 +3,20 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import NewsList from "../components/NewsList.astro";
 import EventList from "../components/EventList.astro";
 import streamExport from "../data/streams.json";
+import { readScheduleFile } from "../data/read-schedule.js";
 
-const scheduleStreams = (streamExport?.data?.streams ?? [])
-  .filter((stream) => {
-    if (!stream?.title || !stream?.date) return false;
-    if (stream.status === "cancelled" || stream.status === "canceled") return false;
-    const hash = stream.sync?.hash;
-    if (typeof hash === "string" && hash) {
-      try {
-        if (JSON.parse(hash).hidden === true) return false;
-      } catch {
-        // 公開判定に使えないハッシュは無視する
-      }
-    }
-    return true;
-  })
-  .map((stream) => ({
-    title: String(stream.title).trim(),
-    date: stream.date,
-    time: stream.startTime || "",
-  }))
-  .filter((stream) => stream.title && stream.date);
+const schedulePlan = readScheduleFile(streamExport);
+const scheduleStreams = schedulePlan.streams.map((stream) => ({
+  title: stream.title,
+  date: stream.date,
+  time: stream.startTime,
+}));
+const scheduleEvents = schedulePlan.events.map((event) => ({
+  title: event.title,
+  date: event.startDate,
+  endDate: event.endDate > event.startDate ? event.endDate : "",
+  type: "event",
+}));
 ---
 <BaseLayout>
   <main>
@@ -226,8 +219,9 @@ const scheduleStreams = (streamExport?.data?.streams ?? [])
       </div>
     </section>
   </main>
-  <script define:vars={{ scheduleStreams }}>
+  <script define:vars={{ scheduleStreams, scheduleEvents }}>
     window.__SCHEDULE_STREAMS__ = scheduleStreams;
+    window.__SCHEDULE_EVENTS__ = scheduleEvents;
   </script>
   <script>
     import "../scripts/youtube-live.js";

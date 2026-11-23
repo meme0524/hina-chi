@@ -998,6 +998,7 @@ body.gallery-lightbox-open {
   text-overflow: ellipsis;
 }
 
+.schedule-cal-event.is-event,
 .schedule-cal-event.is-span {
   background: var(--orange-100);
   color: var(--orange-700);

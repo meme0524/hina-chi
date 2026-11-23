@@ -1,0 +1,98 @@
+---
+import ToolLayout from "../../../layouts/ToolLayout.astro";
+import "../../../styles/planner.css";
+import streamExport from "../../../data/streams.json";
+import { readScheduleFile } from "../../../data/read-schedule.js";
+
+const plan = readScheduleFile(streamExport);
+const seed = {
+  streams: plan.streams,
+  events: plan.events,
+};
+---
+<ToolLayout title="配信予定" description="配信とイベントの予定をカレンダーで組み立て、公開用のJSONを書き出します。">
+  <main class="planner">
+    <div class="planner-wrap">
+      <p class="planner-kicker">Schedule</p>
+      <h1 class="planner-title">配信予定</h1>
+      <p class="planner-lead">日をクリックして配信かイベントを追加します。書き出した JSON で <code>src/data/streams.json</code> を置き換えると、公開カレンダーに載ります。</p>
+      <div class="planner-actions">
+        <button type="button" class="planner-btn" id="planner-export">JSONを書き出す</button>
+        <button type="button" class="planner-btn planner-btn-ghost" id="planner-import-btn">書き出しを読み込む</button>
+        <button type="button" class="planner-btn planner-btn-ghost" id="planner-reset">公開中の予定に戻す</button>
+        <input id="planner-import" type="file" accept="application/json,.json" hidden />
+      </div>
+      <p id="planner-status" class="planner-status" role="status"></p>
+      <div class="schedule-calendar">
+        <div class="schedule-calendar-toolbar">
+          <button type="button" class="schedule-cal-nav" id="schedule-cal-prev" aria-label="前の月">‹</button>
+          <h2 id="schedule-cal-label" class="schedule-cal-label"></h2>
+          <button type="button" class="schedule-cal-nav" id="schedule-cal-next" aria-label="次の月">›</button>
+        </div>
+        <div class="schedule-calendar-weekdays" aria-hidden="true">
+          <span class="schedule-cal-dow">月</span>
+          <span class="schedule-cal-dow">火</span>
+          <span class="schedule-cal-dow">水</span>
+          <span class="schedule-cal-dow">木</span>
+          <span class="schedule-cal-dow">金</span>
+          <span class="schedule-cal-dow is-sat">土</span>
+          <span class="schedule-cal-dow is-sun">日</span>
+        </div>
+        <div id="schedule-calendar-grid" class="schedule-calendar-grid" role="grid" aria-label="配信予定の編集"></div>
+      </div>
+      <p class="planner-back"><a href="/#schedule">公開カレンダーを見る</a></p>
+    </div>
+  </main>
+  <dialog id="planner-dialog" class="planner-dialog">
+    <form id="planner-form" class="planner-form">
+      <h2 id="planner-form-title" class="planner-form-title">予定を追加</h2>
+      <label class="planner-field">
+        <span>種類</span>
+        <select name="kind" id="planner-kind">
+          <option value="stream">配信</option>
+          <option value="event">イベント</option>
+        </select>
+      </label>
+      <label class="planner-field">
+        <span>タイトル</span>
+        <input name="title" required maxlength="80" />
+      </label>
+      <div data-kind-panel="stream">
+        <label class="planner-field">
+          <span>日付</span>
+          <input name="date" type="date" required />
+        </label>
+        <label class="planner-field">
+          <span>開始時刻</span>
+          <input name="startTime" type="time" required value="21:00" />
+        </label>
+      </div>
+      <div data-kind-panel="event" hidden>
+        <label class="planner-field">
+          <span>開始日</span>
+          <input name="startDate" type="date" />
+        </label>
+        <label class="planner-field">
+          <span>終了日</span>
+          <input name="endDate" type="date" />
+        </label>
+        <label class="planner-field">
+          <span>説明（公開カレンダーには出ません）</span>
+          <input name="desc" maxlength="120" />
+        </label>
+      </div>
+      <p id="planner-error" class="planner-error" hidden></p>
+      <div class="planner-form-actions">
+        <button type="submit" class="planner-btn">保存</button>
+        <button type="button" class="planner-btn planner-btn-ghost" id="planner-cancel">キャンセル</button>
+        <button type="button" class="planner-btn planner-btn-danger" id="planner-delete" hidden>削除</button>
+      </div>
+    </form>
+  </dialog>
+  <script define:vars={{ seed }}>
+    window.__SCHEDULE_SEED__ = seed;
+  </script>
+  <script>
+    import "../../../scripts/schedule-planner.js";
+  </script>
+</ToolLayout>

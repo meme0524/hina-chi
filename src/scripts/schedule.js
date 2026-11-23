@@ -53,21 +53,27 @@ import { SCHEDULE_REGULAR, SCHEDULE_SPECIALS } from "../data/schedule.js";
     });
   }
 
+  function normalizeSpecial(s) {
+    if (!s || !s.title) return null;
+    var start = s.startDate || s.date;
+    if (!start) return null;
+    var end = s.endDate || start;
+    if (end < start) end = start;
+    return {
+      date: start,
+      endDate: end > start ? end : "",
+      type: s.type || "",
+      title: String(s.title).trim(),
+      time: s.time || "",
+    };
+  }
+
   function getSpecials() {
-    return (SCHEDULE_SPECIALS || []).map(function (s) {
-      if (!s || !s.title) return null;
-      var start = s.startDate || s.date;
-      if (!start) return null;
-      var end = s.endDate || start;
-      if (end < start) end = start;
-      return {
-        date: start,
-        endDate: end > start ? end : "",
-        type: s.type || "",
-        title: String(s.title).trim(),
-        time: s.time || "",
-      };
-    }).filter(function (s) { return s; });
+    var fromFile = (SCHEDULE_SPECIALS || []).map(normalizeSpecial).filter(function (s) { return s; });
+    var jsonEvents = window.__SCHEDULE_EVENTS__;
+    if (!Array.isArray(jsonEvents)) return fromFile;
+    var events = jsonEvents.map(normalizeSpecial).filter(function (s) { return s; });
+    return fromFile.filter(function (s) { return s.type !== "event"; }).concat(events);
   }
 
   function getStreams() {
@@ -276,7 +282,7 @@ import { SCHEDULE_REGULAR, SCHEDULE_SPECIALS } from "../data/schedule.js";
       var events = dayItems.map(function (item) {
         var text = eventLabel(item);
         var span = item.endDate && item.endDate > item.date;
-        var cls = "schedule-cal-event" + (span ? " is-span" : "");
+        var cls = "schedule-cal-event" + (item.type === "event" ? " is-event" : "") + (span ? " is-span" : "");
         return "<p class=\"" + cls + "\" title=\"" + escapeHtml(eventTitle(item)) + "\">" + escapeHtml(text) + "</p>";
       }).join("");
       var aria = viewMonth + "月" + day + "日" + (labels.length ? "、" + labels.join("、") : "");
