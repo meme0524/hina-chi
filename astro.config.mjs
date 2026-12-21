@@ -1,7 +1,9 @@
 import { defineConfig } from "astro/config";
+import { satteri } from "@astrojs/markdown-satteri";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { markdownBreaks } from "./src/markdown/breaks.js";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const blogDir = path.join(root, "src/content/blog");
@@ -55,4 +57,9 @@ export default defineConfig({
   site: "https://www.hina-chi.jp",
   trailingSlash: "always",
   integrations: [legacyBlogHtmlRedirects()],
+  markdown: {
+    processor: satteri({
+      mdastPlugins: [markdownBreaks],
+    }),
+  },
 });

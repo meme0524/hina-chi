@@ -133,13 +133,21 @@ details[open] .post-arrow {
   text-wrap: pretty;
 }
 
+.post-md h1,
 .post-md h2 {
   font-size: 1.0625rem;
   font-weight: 700;
   color: var(--gray-900);
+  line-height: 1.5;
   margin: 1.25rem 0 0.5rem;
   padding-left: 0.75rem;
   border-left: 3px solid var(--orange-400);
+}
+
+.post-md h1:first-child,
+.post-md h2:first-child,
+.post-md h3:first-child {
+  margin-top: 0;
 }
 
 .post-md ul,
@@ -188,6 +196,7 @@ details[open] .post-arrow {
   font-size: 1rem;
   font-weight: 700;
   color: var(--gray-900);
+  line-height: 1.5;
   margin: 1rem 0 0.5rem;
 }
 
@@ -347,10 +356,5 @@ details[open] .post-arrow {
     flex: 1 1 100%;
     font-size: 0.9375rem;
     line-height: 1.55;
-  }
-
-  /* Markdown の行末スペース改行（<br>）を無視し、画面幅に合わせて自然に折り返す */
-  .post-md br {
-    display: none;
   }
 }
