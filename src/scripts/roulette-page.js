@@ -42,9 +42,43 @@ export function mountRoulettePage({ defaults, storageKey, idleText }) {
   const countInput = document.getElementById("roulette-count");
   const tagList = document.getElementById("roulette-tag-list");
   const legend = document.getElementById("legend");
+  const statusEl = document.getElementById("roulette-status");
   const roulette = createRoulette(rotor);
-  const initial = (loadSaved(storageKey) ?? defaults.map((tag) => String(tag).trim())).slice(0, MAX_COUNT);
-  let applied = initial.length >= MIN_COUNT ? initial : defaults.map((tag) => String(tag).trim());
+  const normalizedDefaults = defaults.map((tag) => String(tag).trim()).slice(0, MAX_COUNT);
+  const initial = (loadSaved(storageKey) ?? normalizedDefaults).slice(0, MAX_COUNT);
+  let applied = initial.length >= MIN_COUNT ? initial : normalizedDefaults.slice();
+  let statusTimer = null;
+
+  function setStatus(message) {
+    if (!statusEl) return;
+    if (statusTimer) window.clearTimeout(statusTimer);
+    statusEl.textContent = message || "";
+    if (message) {
+      statusTimer = window.setTimeout(() => {
+        statusEl.textContent = "";
+      }, 4500);
+    }
+  }
+
+  function arraysEqual(a, b) {
+    if (a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i += 1) {
+      if (a[i] !== b[i]) return false;
+    }
+    return true;
+  }
+
+  function currentDraft() {
+    const count = clampCount(countInput.value);
+    const rows = readRows();
+    while (rows.length < count) rows.push("");
+    return rows.slice(0, count).map((tag) => tag.trim());
+  }
+
+  function hasUnsavedChanges() {
+    if (panel.hidden) return false;
+    return !arraysEqual(currentDraft(), applied);
+  }
 
   function readRows() {
     return [...tagList.querySelectorAll("input")].map((input) => input.value);
@@ -104,14 +138,25 @@ export function mountRoulettePage({ defaults, storageKey, idleText }) {
   function applyDraft() {
     const count = clampCount(countInput.value);
     countInput.value = String(count);
-    const rows = readRows();
-    while (rows.length < count) rows.push("");
-    const tags = rows.slice(0, count).map((tag) => tag.trim());
-    if (commit(tags)) renderRows(tags);
+    const tags = currentDraft();
+    if (commit(tags)) {
+      renderRows(tags);
+      setOpen(false, true);
+      setStatus("設定を反映しました。");
+      toggle.focus();
+    }
   }
 
-  function setOpen(open) {
-    if (open) renderRows(applied);
+  function setOpen(open, force) {
+    if (!open && !force && hasUnsavedChanges()) {
+      if (!window.confirm("未反映の変更があります。破棄して設定を閉じますか？")) {
+        return;
+      }
+    }
+    if (open) {
+      countInput.value = String(applied.length);
+      renderRows(applied);
+    }
     panel.hidden = !open;
     toggle.setAttribute("aria-expanded", open ? "true" : "false");
     toggle.textContent = open ? "設定を閉じる" : "設定";
@@ -148,10 +193,16 @@ export function mountRoulettePage({ defaults, storageKey, idleText }) {
   countInput.addEventListener("change", () => renderRows());
   document.getElementById("roulette-apply").addEventListener("click", applyDraft);
   document.getElementById("roulette-reset").addEventListener("click", () => {
-    const tags = defaults.map((tag) => String(tag).trim()).slice(0, MAX_COUNT);
+    const isAlreadyDefault = arraysEqual(applied, normalizedDefaults) && arraysEqual(currentDraft(), normalizedDefaults);
+    if (!isAlreadyDefault && !window.confirm("入力した項目を消して、最初の内容に戻しますか？")) {
+      return;
+    }
+    const tags = normalizedDefaults.slice();
     countInput.value = String(tags.length);
     renderRows(tags);
-    commit(tags);
+    if (commit(tags)) {
+      setStatus("最初の内容に戻しました。");
+    }
   });
   toggle.addEventListener("click", () => setOpen(panel.hidden));
   spinButton.addEventListener("click", spin);

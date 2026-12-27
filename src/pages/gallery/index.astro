@@ -1,5 +1,8 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { GALLERY } from "../../data/gallery.js";
+
+const initialGallery = GALLERY.filter((g) => g && g.src);
 ---
 <BaseLayout
   title="Gallery"
@@ -8,9 +11,8 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
   <main>
     <div class="gallery-hero">
       <div class="container">
-        <p class="gallery-hero-label">Gallery</p>
         <h1 class="gallery-hero-title">ギャラリー</h1>
-        <p class="gallery-hero-desc">ファンアートや配信のスクショなど、すべての作品を載せています。</p>
+        <p class="gallery-hero-desc">ファンアートや配信のスクショなど、すべての作品を載せています。タップで拡大表示できます。</p>
       </div>
     </div>
 
@@ -18,11 +20,51 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
       <div class="container">
         <div id="gallery-filter" class="gallery-filter" role="group" aria-label="ギャラリーの分類">
           <button type="button" class="gallery-filter-btn" data-filter="all" aria-pressed="true">すべて</button>
-          <button type="button" class="gallery-filter-btn" data-filter="fanart" aria-pressed="false">Fan Art</button>
-          <button type="button" class="gallery-filter-btn" data-filter="screenshot" aria-pressed="false">Screenshot</button>
+          <button type="button" class="gallery-filter-btn" data-filter="fanart" aria-pressed="false">ファンアート</button>
+          <button type="button" class="gallery-filter-btn" data-filter="screenshot" aria-pressed="false">配信スクショ</button>
         </div>
         <div id="gallery-grid" class="gallery-grid gallery-page-grid" data-gallery-mode="all">
-          <p class="gallery-empty">画像は準備中です。</p>
+          {initialGallery.length === 0 ? (
+            <p class="gallery-empty">画像は準備中です。</p>
+          ) : (
+            initialGallery.map((g) => {
+              const type = g.type === "screenshot" ? "screenshot" : "fanart";
+              const src = "/" + g.src.replace(/^\//, "");
+              const label = type === "screenshot" ? "配信スクショ" : "ファンアート";
+              return (
+                <figure class={`gallery-item gallery-item-${type}`}>
+                  <div class="gallery-thumb">
+                    <span class={`gallery-badge gallery-badge-${type}`}>{label}</span>
+                    <button
+                      type="button"
+                      class="gallery-zoom"
+                      data-src={src}
+                      data-alt={g.alt || "ギャラリー画像"}
+                      data-caption={g.caption || undefined}
+                      data-url={g.url || undefined}
+                      aria-label={`${g.alt || "ギャラリー画像"} を拡大表示`}
+                    >
+                      <img src={src} alt={g.alt || "ギャラリー画像"} loading="lazy" />
+                    </button>
+                  </div>
+                  {g.caption && (
+                    <figcaption class="gallery-caption">
+                      {g.url ? (
+                        <a href={g.url} class="gallery-caption-text" target="_blank" rel="noopener">
+                          <span>{g.caption}</span>
+                          <svg class="gallery-ext-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                            <path d="M6.5 3.5h6v6M12.5 3.5 6 10M10.5 9.5v3h-7v-7h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                          </svg>
+                        </a>
+                      ) : (
+                        <span class="gallery-caption-text">{g.caption}</span>
+                      )}
+                    </figcaption>
+                  )}
+                </figure>
+              );
+            })
+          )}
         </div>
         <p class="gallery-note">
           ファンアートの掲載希望は

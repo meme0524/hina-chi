@@ -3,7 +3,6 @@ import ToolLayout from "../../../layouts/ToolLayout.astro";
 ---
 <ToolLayout title="ルーレット" description="配信で使えるルーレット。項目数とタグは設定ボタンから変えられます。">
   <main class="stage">
-    <p class="stage-kicker">Roulette</p>
     <h1 class="stage-title">ルーレット</h1>
     <div class="roulette">
       <div class="roulette-pointer" aria-hidden="true"></div>
@@ -14,6 +13,9 @@ import ToolLayout from "../../../layouts/ToolLayout.astro";
       <button type="button" class="stage-btn" id="spin">回す</button>
       <button type="button" class="stage-btn stage-btn-ghost" id="settings-toggle" aria-expanded="false" aria-controls="roulette-settings">設定</button>
     </div>
+    <p class="stage-shortcut-hint">Space キーでも回せます</p>
+    <p id="roulette-status" class="roulette-status" role="status" aria-live="polite"></p>
+    <ol class="roulette-legend" id="legend" hidden></ol>
     <div id="roulette-settings" class="roulette-settings" hidden>
       <div class="roulette-count">
         <span id="count-label">項目数</span>
@@ -27,10 +29,10 @@ import ToolLayout from "../../../layouts/ToolLayout.astro";
         <button type="button" class="stage-btn stage-btn-ghost" id="roulette-reset">最初の内容に戻す</button>
       </div>
     </div>
-    <ol class="roulette-legend" id="legend" hidden></ol>
     <p class="stage-links">
+      <a class="stage-back" href="/">トップページへ戻る</a>
       <a class="stage-back" href="/tools/dice/">サイコロ</a>
-      <a class="stage-back" href="/plans/">企画一覧へ戻る</a>
+      <a class="stage-back" href="/plans/">企画書（関係者向け）</a>
     </p>
   </main>
   <script>

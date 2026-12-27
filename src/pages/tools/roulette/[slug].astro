@@ -13,7 +13,6 @@ const { plan } = Astro.props;
 ---
 <ToolLayout title={`${plan.title} ルーレット`} description={`${plan.title}の追加罰ゲームルーレット。項目数とタグは設定ボタンから変えられます。`}>
   <main class="stage" data-storage-key={`hina-chi:roulette:${plan.slug}`} data-idle-text="まだ回していません">
-    <p class="stage-kicker">Penalty roulette</p>
     <h1 class="stage-title">{plan.title}</h1>
     <div class="roulette">
       <div class="roulette-pointer" aria-hidden="true"></div>
@@ -24,6 +23,9 @@ const { plan } = Astro.props;
       <button type="button" class="stage-btn" id="spin">回す</button>
       <button type="button" class="stage-btn stage-btn-ghost" id="settings-toggle" aria-expanded="false" aria-controls="roulette-settings">設定</button>
     </div>
+    <p class="stage-shortcut-hint">Space キーでも回せます</p>
+    <p id="roulette-status" class="roulette-status" role="status" aria-live="polite"></p>
+    <ol class="roulette-legend" id="legend" hidden></ol>
     <div id="roulette-settings" class="roulette-settings" hidden>
       <div class="roulette-count">
         <span id="count-label">項目数</span>
@@ -37,8 +39,10 @@ const { plan } = Astro.props;
         <button type="button" class="stage-btn stage-btn-ghost" id="roulette-reset">最初の内容に戻す</button>
       </div>
     </div>
-    <ol class="roulette-legend" id="legend" hidden></ol>
-    <a class="stage-back" href={`/plans/${plan.slug}/`}>企画の内容に戻る</a>
+    <p class="stage-links">
+      <a class="stage-back" href={`/plans/${plan.slug}/`}>企画の内容に戻る</a>
+      <a class="stage-back" href="/">トップページへ戻る</a>
+    </p>
   </main>
   <script id="roulette-items" type="application/json" set:html={JSON.stringify(plan.roulette)} />
   <script>

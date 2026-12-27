@@ -3,14 +3,18 @@ import { getCollection, render } from "astro:content";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 
 export async function getStaticPaths() {
-  const posts = await getCollection("blog");
-  return posts.map((post) => ({
+  const posts = (await getCollection("blog")).sort((a, b) => b.data.date.localeCompare(a.data.date));
+  return posts.map((post, index) => ({
     params: { slug: post.id },
-    props: { post },
+    props: {
+      post,
+      newerPost: index > 0 ? posts[index - 1] : null,
+      olderPost: index < posts.length - 1 ? posts[index + 1] : null,
+    },
   }));
 }
 
-const { post } = Astro.props;
+const { post, newerPost, olderPost } = Astro.props;
 const { Content } = await render(post);
 const publishedTime = `${post.data.date}T00:00:00+09:00`;
 ---
@@ -36,6 +40,25 @@ const publishedTime = `${post.data.date}T00:00:00+09:00`;
             <Content />
           </div>
         </article>
+        <nav class="single-post-nav" aria-label="前後の記事">
+          <div class="single-post-nav-pair">
+            {newerPost ? (
+              <a class="single-post-nav-link" href={`/blog/p/${newerPost.id}/`}>
+                <span class="single-post-nav-dir">← 新しい記事</span>
+                <span class="single-post-nav-title">{newerPost.data.title}</span>
+              </a>
+            ) : <span />}
+            {olderPost ? (
+              <a class="single-post-nav-link is-next" href={`/blog/p/${olderPost.id}/`}>
+                <span class="single-post-nav-dir">前の記事 →</span>
+                <span class="single-post-nav-title">{olderPost.data.title}</span>
+              </a>
+            ) : <span />}
+          </div>
+          <div class="single-post-nav-back">
+            <a class="back-to-list" href="/blog/">← ブログ一覧へ戻る</a>
+          </div>
+        </nav>
       </div>
     </section>
   </main>

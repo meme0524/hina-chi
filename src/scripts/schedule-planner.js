@@ -8,6 +8,7 @@ import { readScheduleFile } from "../data/read-schedule.js";
   var viewMonth = 0;
   var state = { streams: [], events: [] };
   var editing = null;
+  var lastTrigger = null;
 
   var grid = document.getElementById("schedule-calendar-grid");
   var label = document.getElementById("schedule-cal-label");
@@ -17,6 +18,35 @@ import { readScheduleFile } from "../data/read-schedule.js";
   var errorEl = document.getElementById("planner-error");
   var deleteBtn = document.getElementById("planner-delete");
   var statusEl = document.getElementById("planner-status");
+  var dirtyBadge = document.getElementById("planner-dirty-badge");
+  var todayBtn = document.getElementById("schedule-cal-today");
+
+  function canonicalPlan(plan) {
+    return JSON.stringify({
+      streams: (plan.streams || []).map(function (item) {
+        return { title: item.title, date: item.date, startTime: item.startTime || DEFAULT_TIME };
+      }).sort(function (a, b) {
+        return a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime) || a.title.localeCompare(b.title);
+      }),
+      events: (plan.events || []).map(function (item) {
+        return {
+          title: item.title,
+          startDate: item.startDate,
+          endDate: item.endDate || item.startDate,
+          desc: item.desc || "",
+        };
+      }).sort(function (a, b) {
+        return a.startDate.localeCompare(b.startDate) || a.title.localeCompare(b.title);
+      }),
+    });
+  }
+
+  var seedSignature = canonicalPlan(seed);
+
+  function updateDirtyBadge() {
+    if (!dirtyBadge) return;
+    dirtyBadge.hidden = canonicalPlan(state) === seedSignature;
+  }
 
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -127,15 +157,19 @@ import { readScheduleFile } from "../data/read-schedule.js";
     if (!grid || !viewYear || !viewMonth) return;
     if (label) label.textContent = viewYear + "年 " + viewMonth + "月";
     var today = dateKey(getJSTDate());
+    var todayParts = today.split("-");
+    if (todayBtn) {
+      todayBtn.disabled = Number(todayParts[0]) === viewYear && Number(todayParts[1]) === viewMonth;
+    }
     var first = new Date(viewYear, viewMonth - 1, 1);
     var lead = (first.getDay() + 6) % 7;
     var count = new Date(viewYear, viewMonth, 0).getDate();
     var tail = (7 - ((lead + count) % 7)) % 7;
     var items = calendarItems();
-    var html = [];
+    var cellList = [];
 
     for (var blank = 0; blank < lead; blank++) {
-      html.push("<div class=\"schedule-cal-day is-pad\"></div>");
+      cellList.push("<div class=\"schedule-cal-day is-pad\" role=\"gridcell\" aria-hidden=\"true\"></div>");
     }
 
     for (var day = 1; day <= count; day++) {
@@ -157,18 +191,28 @@ import { readScheduleFile } from "../data/read-schedule.js";
         var cls = "schedule-cal-event" + (item.type === "event" ? " is-event" : "") + (span ? " is-span" : "");
         return "<button type=\"button\" class=\"" + cls + "\" data-id=\"" + escapeHtml(item.id) + "\" data-kind=\"" + item.kind + "\" title=\"" + escapeHtml(text) + "\">" + escapeHtml(text) + "</button>";
       }).join("");
-      html.push(
+      var addAria = viewMonth + "月" + day + "日に予定を追加";
+      cellList.push(
         "<div class=\"" + classes.join(" ") + "\" data-date=\"" + key + "\" role=\"gridcell\">" +
-          "<span class=\"schedule-cal-num\">" + day + "</span>" +
+          "<button type=\"button\" class=\"schedule-cal-day-trigger\" data-add-date=\"" + key + "\" aria-label=\"" + escapeHtml(addAria) + "\">" +
+            "<span class=\"schedule-cal-num\">" + day + "</span>" +
+            "<span class=\"schedule-cal-add-hint\" aria-hidden=\"true\">＋</span>" +
+          "</button>" +
           chips +
         "</div>"
       );
     }
 
     for (var pad = 0; pad < tail; pad++) {
-      html.push("<div class=\"schedule-cal-day is-pad\"></div>");
+      cellList.push("<div class=\"schedule-cal-day is-pad\" role=\"gridcell\" aria-hidden=\"true\"></div>");
     }
-    grid.innerHTML = html.join("");
+
+    var rows = [];
+    for (var r = 0; r < cellList.length; r += 7) {
+      rows.push("<div class=\"schedule-cal-row\" role=\"row\">" + cellList.slice(r, r + 7).join("") + "</div>");
+    }
+    grid.innerHTML = rows.join("");
+    updateDirtyBadge();
   }
 
   function shiftMonth(delta) {
@@ -196,6 +240,7 @@ import { readScheduleFile } from "../data/read-schedule.js";
   }
 
   function openForm(kind, date, item) {
+    lastTrigger = document.activeElement;
     editing = item || null;
     showError("");
     form.reset();
@@ -286,12 +331,32 @@ import { readScheduleFile } from "../data/read-schedule.js";
 
   document.getElementById("schedule-cal-prev").addEventListener("click", function () { shiftMonth(-1); });
   document.getElementById("schedule-cal-next").addEventListener("click", function () { shiftMonth(1); });
+  if (todayBtn) {
+    todayBtn.addEventListener("click", function () {
+      var current = getJSTDate();
+      viewYear = current.getFullYear();
+      viewMonth = current.getMonth() + 1;
+      render();
+    });
+  }
+
+  dialog.addEventListener("close", function () {
+    if (lastTrigger && lastTrigger.isConnected && typeof lastTrigger.focus === "function") {
+      lastTrigger.focus();
+    }
+    lastTrigger = null;
+  });
 
   grid.addEventListener("click", function (event) {
     var chip = event.target.closest("[data-id]");
     if (chip) {
       var item = findItem(chip.getAttribute("data-kind"), chip.getAttribute("data-id"));
       if (item) openForm(chip.getAttribute("data-kind"), item.date || item.startDate, item);
+      return;
+    }
+    var trigger = event.target.closest("[data-add-date]");
+    if (trigger) {
+      openForm("stream", trigger.getAttribute("data-add-date"), null);
       return;
     }
     var day = event.target.closest("[data-date]");
@@ -361,6 +426,7 @@ import { readScheduleFile } from "../data/read-schedule.js";
 
   deleteBtn.addEventListener("click", function () {
     if (!editing) return;
+    if (!window.confirm("「" + editing.title + "」を削除しますか？")) return;
     state.streams = state.streams.filter(function (item) { return item.id !== editing.id; });
     state.events = state.events.filter(function (item) { return item.id !== editing.id; });
     save();
@@ -385,7 +451,7 @@ import { readScheduleFile } from "../data/read-schedule.js";
       try {
         importPlan(JSON.parse(text));
       } catch (err) {
-        setStatus("JSONとして読めませんでした。");
+        setStatus("JSONとして読めませんでした。この画面の「JSONを書き出す」で保存した streams.json を選んでください。");
       }
     });
   });

@@ -11,8 +11,13 @@ function polar(cx, cy, radius, angle) {
 }
 
 function segmentFill(index, count) {
-  if (count % 2 === 1 && index === count - 1) return "#7c2d12";
-  return index % 2 === 0 ? "#ea580c" : "#2a211c";
+  if (count % 2 === 1 && index === count - 1) return "#2f5d9f";
+  return index % 2 === 0 ? "#f2c12e" : "#262932";
+}
+
+function segmentTextColor(index, count) {
+  if (count % 2 === 1 && index === count - 1) return "#f6f3eb";
+  return index % 2 === 0 ? "#1b1d22" : "#f6f3eb";
 }
 
 function drawWheel(rotor, items) {
@@ -34,30 +39,41 @@ function drawWheel(rotor, items) {
       svg("path", {
         d: `M ${center} ${center} L ${x1} ${y1} A ${radius} ${radius} 0 ${large} 1 ${x2} ${y2} Z`,
         fill: segmentFill(index, count),
-        stroke: "#14110e",
-        "stroke-width": "1.5",
+        stroke: "#1b1d22",
+        "stroke-width": "2",
       }),
     );
 
-    const numberSize = count <= 4 ? 26 : count <= 8 ? 18 : 14;
-    root.append(wheelText(String(index + 1), mid, radius * 0.52, numberSize, "700"));
+    const numberSize =
+      count <= 4 ? 26 :
+      count <= 8 ? 18 :
+      count <= 14 ? 14 :
+      count <= 22 ? 11 :
+      9.5;
+    const textRadiusFactor =
+      count <= 4 ? 0.52 :
+      count <= 8 ? 0.58 :
+      count <= 14 ? 0.65 :
+      count <= 22 ? 0.72 :
+      0.78;
+    root.append(wheelText(String(index + 1), mid, radius * textRadiusFactor, numberSize, "800", segmentTextColor(index, count)));
   }
 
-  root.append(svg("circle", { cx: center, cy: center, r: 16, fill: "#14110e", stroke: "#ffedd5", "stroke-width": "3" }));
-  root.append(svg("circle", { cx: center, cy: center, r: radius, fill: "none", stroke: "#ffedd5", "stroke-width": "4" }));
+  root.append(svg("circle", { cx: center, cy: center, r: 16, fill: "#1b1d22", stroke: "#f6f3eb", "stroke-width": "3" }));
+  root.append(svg("circle", { cx: center, cy: center, r: radius, fill: "none", stroke: "#f6f3eb", "stroke-width": "4" }));
   rotor.replaceChildren(root);
 }
 
-function wheelText(value, angle, textRadius, fontSize, weight) {
+function wheelText(value, angle, textRadius, fontSize, weight, fillColor) {
   const [x, y] = polar(100, 100, textRadius, angle);
   const degrees = (angle * 180) / Math.PI + 90;
   const text = svg("text", {
     "text-anchor": "middle",
     "dominant-baseline": "middle",
-    fill: "#fff7ed",
+    fill: fillColor,
     "font-size": fontSize,
     "font-weight": weight,
-    "font-family": "Noto Sans JP, sans-serif",
+    "font-family": "Barlow, Zen Kaku Gothic New, sans-serif",
     transform: `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${degrees.toFixed(2)})`,
   });
   text.textContent = value;

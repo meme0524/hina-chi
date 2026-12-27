@@ -1,38 +1,55 @@
+/* ===== Collab page ===== */
 .collab-lead {
-  margin-bottom: 1.5rem;
-  color: var(--gray-700);
+  max-width: 62ch;
+  margin-bottom: 1.75rem;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--ink-body);
 }
 
 .collab-list {
   list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.25rem;
 }
 
 .collab-card {
-  padding: 1.25rem 1.35rem;
-  background: var(--gray-50);
-  border: 1px solid var(--orange-100);
-  border-left: 3px solid var(--orange-400);
+  display: flex;
+  flex-direction: column;
+  padding: 1.35rem 1.45rem;
+  background: var(--paper-bright);
+  border: 2px solid var(--ink);
+  box-shadow: var(--shadow-print);
 }
 
 .collab-card-title {
+  display: inline-block;
+  width: fit-content;
   font-size: 1.125rem;
-  font-weight: 700;
-  color: var(--gray-900);
-  margin-bottom: 0.35rem;
+  font-weight: 900;
+  color: var(--ink);
+  background: var(--yellow);
+  border: 1.5px solid var(--ink);
+  padding: 0.15rem 0.7rem;
+  margin-bottom: 0.75rem;
 }
 
 .collab-card-summary {
   font-size: 0.9375rem;
-  color: var(--gray-700);
+  color: var(--ink-body);
+  line-height: 1.7;
+  white-space: pre-line;
 }
 
 .collab-points {
-  margin-top: 0.75rem;
+  margin-top: 0.85rem;
+  padding-top: 0.85rem;
   padding-left: 1.25rem;
-  color: var(--gray-900);
+  border-top: 1px dashed var(--ink-rule-strong);
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 500;
 }
 
 .collab-points li + li {
@@ -41,51 +58,132 @@
 
 .collab-card-link {
   display: inline-block;
-  margin-top: 0.75rem;
+  margin-top: 0.85rem;
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 900;
+  text-decoration: underline;
 }
 
 .collab-section {
-  margin-top: 2.5rem;
+  margin-top: 2.75rem;
+  padding: 1.5rem;
+  background: var(--paper-bright);
+  border: 2px solid var(--ink);
+  box-shadow: var(--shadow-print);
 }
 
 .collab-section h2 {
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--gray-900);
-  margin-bottom: 0.75rem;
+  font-size: 1.125rem;
+  font-weight: 900;
+  color: var(--ink);
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 2px solid var(--ink);
 }
 
 .collab-notes,
 .collab-asks {
   padding-left: 1.25rem;
-  color: var(--gray-900);
+  color: var(--ink);
 }
 
 .collab-notes li + li,
 .collab-asks li + li {
-  margin-top: 0.35rem;
+  margin-top: 0.4rem;
+}
+
+.collab-examples {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.collab-example-item {
+  display: grid;
+  grid-template-columns: minmax(90px, max-content) 1fr;
+  gap: 0.35rem 1rem;
+  align-items: baseline;
+  padding: 0.75rem 0;
+  border-bottom: 1px dashed var(--ink-rule-strong);
+}
+
+.collab-example-item:last-child {
+  border-bottom: 0;
+}
+
+.collab-example-date {
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: var(--blue);
+  font-variant-numeric: tabular-nums;
+}
+
+.collab-example-title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.collab-schedule-link {
+  margin-top: 0.9rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink-body);
+}
+
+.collab-schedule-link a {
+  text-decoration: underline;
 }
 
 .collab-contact {
-  margin-top: 2.5rem;
-  padding: 1.25rem 1.35rem;
-  background: var(--orange-50);
-  border: 1px solid var(--orange-100);
+  margin-top: 2rem;
+  padding: 1.65rem;
+  background: var(--yellow-soft);
+  border: 2.5px solid var(--ink);
+  box-shadow: var(--shadow-print);
+}
+
+.collab-contact h2 {
+  font-size: 1.1875rem;
+  font-weight: 900;
+  color: var(--ink);
+  margin-bottom: 0.65rem;
 }
 
 .collab-contact p {
-  color: var(--gray-700);
+  color: var(--ink-body);
+}
+
+.collab-contact a:not(.btn) {
+  font-weight: 900;
+  text-decoration: underline;
 }
 
 .collab-asks {
-  margin: 0.75rem 0 0;
+  margin: 0.85rem 0 0;
+  font-weight: 700;
 }
 
 .collab-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  margin-top: 1.25rem;
+  margin-top: 1.35rem;
+}
+
+.collab-copy-status {
+  min-height: 1.4em;
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: var(--blue-dark);
+}
+
+@media (max-width: 600px) {
+  .collab-example-item {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
 }

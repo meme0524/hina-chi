@@ -1,0 +1,254 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-27T12:00:00+09:00",
+  "title": "Design System: hina-chi",
+  "extensions": {
+    "colorMeta": {
+      "comic-paper": {
+        "role": "neutral",
+        "displayName": "Comic Paper",
+        "canonical": "#f6f3eb",
+        "tonalRamp": [
+          "#262420",
+          "#423e37",
+          "#635e54",
+          "#878174",
+          "#aba596",
+          "#cdc7b8",
+          "#e8e3d6",
+          "#f6f3eb"
+        ]
+      },
+      "comic-paper-alt": {
+        "role": "neutral",
+        "displayName": "Comic Paper Alt",
+        "canonical": "#efeade",
+        "tonalRamp": [
+          "#26231d",
+          "#403b31",
+          "#61594b",
+          "#857b69",
+          "#a99e8a",
+          "#cabfa9",
+          "#e3dbc9",
+          "#efeade"
+        ]
+      },
+      "comic-paper-bright": {
+        "role": "neutral",
+        "displayName": "Comic Paper Bright",
+        "canonical": "#fcfbf7",
+        "tonalRamp": [
+          "#262522",
+          "#45433e",
+          "#69665f",
+          "#8f8b82",
+          "#b5b0a6",
+          "#d6d2c9",
+          "#eeece6",
+          "#fcfbf7"
+        ]
+      },
+      "sumi-ink": {
+        "role": "neutral",
+        "displayName": "Sumi Ink",
+        "canonical": "#1b1d22",
+        "tonalRamp": [
+          "#0f1013",
+          "#1b1d22",
+          "#2d3038",
+          "#444854",
+          "#626775",
+          "#8a8f9e",
+          "#bcc0cc",
+          "#e8eaf0"
+        ]
+      },
+      "egg-yolk-yellow": {
+        "role": "primary",
+        "displayName": "Egg-Yolk Yellow",
+        "canonical": "#f2c12e",
+        "tonalRamp": [
+          "#3b2c04",
+          "#664d08",
+          "#94700c",
+          "#c29413",
+          "#e5b219",
+          "#f2c12e",
+          "#f7d974",
+          "#fbf0c4"
+        ]
+      },
+      "print-steel-blue": {
+        "role": "secondary",
+        "displayName": "Print Steel Blue",
+        "canonical": "#2f5d9f",
+        "tonalRamp": [
+          "#0f223d",
+          "#183359",
+          "#214579",
+          "#2f5d9f",
+          "#4a78ba",
+          "#749bd1",
+          "#adc6e8",
+          "#e3ecf8"
+        ]
+      },
+      "broadcast-live-red": {
+        "role": "semantic",
+        "displayName": "Broadcast Live Red",
+        "canonical": "#c93b2b",
+        "tonalRamp": [
+          "#3d100b",
+          "#661b12",
+          "#94281c",
+          "#c93b2b",
+          "#de6152",
+          "#ec9085",
+          "#f6c1bb",
+          "#fdece9"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Top page hero title ひなーち with offset two-color yellow ink shadow."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings and subpage H1 titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card headings, event achievement titles, and blog post titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Readable Japanese prose at 65-72ch measure."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Tabular dates, broadcast times, navigation links, and badges."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-print",
+        "value": "0 3px 0 rgba(27, 29, 34, 0.16), 0 8px 20px rgba(27, 29, 34, 0.06)",
+        "purpose": "Standard print-card and panel elevation."
+      },
+      {
+        "name": "shadow-lift",
+        "value": "0 5px 0 rgba(27, 29, 34, 0.2), 0 12px 26px rgba(27, 29, 34, 0.1)",
+        "purpose": "Interactive hover elevation."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Crisp print-like transitions for buttons, cards, and navigation."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "header-mobile",
+        "value": "900px"
+      },
+      {
+        "name": "hero-mobile",
+        "value": "860px"
+      },
+      {
+        "name": "compact-grid",
+        "value": "720px"
+      },
+      {
+        "name": "narrow-list",
+        "value": "600px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary yellow CTA button with sumi-ink frame and crisp lift on hover.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">REALITYで配信を見る →</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 8px; background: #f2c12e; color: #1b1d22; border: 2px solid #1b1d22; border-radius: 8px; padding: 14px 26px; font-weight: 900; font-size: 16px; cursor: pointer; box-shadow: 0 3px 0 rgba(27,29,34,0.24); transition: transform 0.18s cubic-bezier(0.22,1,0.36,1), background 0.18s; } .ds-btn-primary:hover { background: #e5b219; transform: translateY(-2px); } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-primary:focus-visible { outline: 3px solid #2f5d9f; outline-offset: 2px; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary comic-paper button that inverts to sumi-ink on hover.",
+      "html": "<button class=\"ds-btn-outline\" type=\"button\">配信予定を見る</button>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; justify-content: center; background: #fcfbf7; color: #1b1d22; border: 2px solid #1b1d22; border-radius: 8px; padding: 14px 26px; font-weight: 900; font-size: 16px; cursor: pointer; box-shadow: 0 3px 0 rgba(27,29,34,0.18); transition: transform 0.18s cubic-bezier(0.22,1,0.36,1), background 0.18s, color 0.18s; } .ds-btn-outline:hover { background: #1b1d22; color: #fcfbf7; transform: translateY(-2px); } .ds-btn-outline:active { transform: translateY(1px); } .ds-btn-outline:focus-visible { outline: 3px solid #2f5d9f; outline-offset: 2px; }"
+    },
+    {
+      "name": "ON AIR Pill",
+      "kind": "chip",
+      "refersTo": "onair-pill",
+      "description": "Header broadcast schedule pill linking directly to the daily 21:00 schedule.",
+      "html": "<a class=\"ds-onair-pill\" href=\"#schedule\"><span class=\"ds-onair-dot\"></span>毎日 21:00 ON AIR</a>",
+      "css": ".ds-onair-pill { display: inline-flex; align-items: center; gap: 7px; background: #f2c12e; color: #1b1d22; border: 2px solid #1b1d22; border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 900; text-decoration: none; } .ds-onair-dot { width: 8px; height: 8px; border-radius: 50%; background: #1b1d22; } .ds-onair-pill:hover { background: #e5b219; } .ds-onair-pill:focus-visible { outline: 3px solid #2f5d9f; outline-offset: 2px; }"
+    },
+    {
+      "name": "Editorial Callout Bubble",
+      "kind": "custom",
+      "refersTo": "callout-bubble",
+      "description": "Print steel-blue speech bubble delivering the gap-charm annotation next to the avatar.",
+      "html": "<p class=\"ds-callout\">爽やか系お兄さん…？<br>→ REALITY１不憫な男</p>",
+      "css": ".ds-callout { display: inline-block; background: #2f5d9f; color: #ffffff; border: 2px solid #1b1d22; border-radius: 16px; padding: 11px 16px; font-size: 14px; font-weight: 700; line-height: 1.45; box-shadow: 0 3px 0 rgba(27,29,34,0.24); }"
+    },
+    {
+      "name": "NEXT STREAM Band",
+      "kind": "card",
+      "refersTo": "stream-band",
+      "description": "Full-width live schedule band directly beneath the opening comic spread.",
+      "html": "<div class=\"ds-stream-band\"><div class=\"ds-stream-lead\"><strong>NEXT STREAM</strong><span>毎日 21:00 REALITY 定例配信</span></div><div class=\"ds-stream-body\">次の定例枠：今日 21:00〜（REALITY）</div></div>",
+      "css": ".ds-stream-band { display: grid; grid-template-columns: 240px 1fr; background: #fcfbf7; border: 2.5px solid #1b1d22; box-shadow: 0 3px 0 rgba(27,29,34,0.16); } .ds-stream-lead { display: flex; flex-direction: column; padding: 14px 18px; background: #f2c12e; color: #1b1d22; border-right: 2.5px solid #1b1d22; font-weight: 900; } .ds-stream-body { display: flex; align-items: center; padding: 14px 20px; color: #1b1d22; font-weight: 700; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Two-Color Comic Feature Spread（2色刷りコミック特集）",
+    "overview": "日本の少年・青年コミック誌の巻頭キャラクター紹介と企画特集ページの文法を、REALITY 配信者「ひなーち」の個人公式サイトへ翻訳したデザインシステム。上質コミック紙の温かな紙地と濃い墨インクの罫線・網点トーンをベースに、メイン立ち絵（IMG_2771.png）の黒×イエロー衣装と響き合う「たまご黄」と、ツッコミ吹き出し・日付・索引を担う「印刷ブルー」の2色刷りで全ページを統一する。\n\n企業・大手事務所の宣材サイトのような堅苦しさや、白×オレンジの無難な個人テンプレートを明確に拒否し、初見のスマホ来訪者にも「爽やか系お兄さん…？ → REALITY１不憫な男」という親しみやすいギャップと「毎日 21:00 REALITY 定例配信」の明確な導線、そして1年間で積み上げた確かな実績がひと目で伝わる設計を目指す。",
+    "keyCharacteristics": [
+      "上質コミック紙（#f6f3eb）＋濃い墨インク（#1b1d22）＋たまご黄（#f2c12e）＋印刷ブルー（#2f5d9f）の厳格な2色刷り配色",
+      "PC は非対称2カラムの巻頭見開き、スマホ（<= 860px）は横並びを潰さない専用の縦1カラム表紙レイアウトへ自動切替",
+      "ファーストビュー直下のフルワイド「NEXT STREAM」帯でリアルタイム配信状態を明示し、実績（Events）は独立セクションで誠実に提示",
+      "配信用ツール（ルーレット・サイコロ）は同じ墨黒×たまご黄の高コントラストな放送用ダークステージで統一"
+    ],
+    "rules": [
+      {
+        "name": "The High-Ink Contrast Rule",
+        "body": "黄色面（#f2c12e）の上には必ず墨黒（#1b1d22）、ブルー面（#2f5d9f）の上には必ず純白（#ffffff）を載せ、グレー文字を色面に乗せない。",
+        "section": "colors"
+      },
+      {
+        "name": "The Two-Color Discipline Rule",
+        "body": "装飾のために第3の派手な色を増やさず、たまご黄（行動・ライブ状態）と印刷ブルー（注釈・日付・索引）の役割分担を守る。",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do 黄色（#f2c12e）は行動喚起（CTA）と配信時間・アクティブ状態に集中させ、墨黒（#1b1d22）文字を合わせる。",
+      "Do 日付・時刻・数値ラベルには font-variant-numeric: tabular-nums を指定し、一覧の縦ラインを揃える。",
+      "Do モバイル幅（<= 860px）では横並びを無理に縮小せず、1カラム縦積みの専用レイアウトを保つ。",
+      "Do UI アイコンには絵文字ではなく統一ストロークのインライン SVG を使う（ブランド名の ひなーち 🐥⸒⸒ 自体はコンテンツとして保持）。"
+    ],
+    "donts": [
+      "Don't 見出しの上に英語キッカー／アイブロウラベルを置かない（見出し <h1>・<h2> から直接始める）。",
+      "Don't 旧パレットのオレンジ系変数（--orange-*）や無難な白×淡グレーのみの企業宣材風レイアウトへ戻さない。",
+      "Don't ファーストビュー直下に実績一覧を詰め込まず、実績は独立した Events セクションで見せる。",
+      "Don't 配信ツール（ルーレット・サイコロ）に過度な装飾を加えて画面共有時の視認性を損なわない。"
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "9c687109b731e6de93cd5e39d39770e432bc82c583b728f9cd2a1836b42e7e76"
+  }
+}

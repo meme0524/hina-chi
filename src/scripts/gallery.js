@@ -6,8 +6,8 @@ import { GALLERY } from "../data/gallery.js";
 
   var mode = grid.getAttribute("data-gallery-mode") || "all";
   var TYPE_LABELS = {
-    fanart: "Fan Art",
-    screenshot: "Screenshot",
+    fanart: "ファンアート",
+    screenshot: "配信スクショ",
   };
 
   function escapeHtml(s) {
@@ -52,6 +52,8 @@ import { GALLERY } from "../data/gallery.js";
     return items;
   }
 
+  var EXT_ICON_SVG = "<svg class=\"gallery-ext-icon\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"><path d=\"M6.5 3.5h6v6M12.5 3.5 6 10M10.5 9.5v3h-7v-7h3\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>";
+
   function renderItem(g) {
     var src = escapeHtml("/" + g.src.replace(/^\//, ""));
     var alt = escapeHtml(g.alt || "ギャラリー画像");
@@ -61,21 +63,15 @@ import { GALLERY } from "../data/gallery.js";
     var label = TYPE_LABELS[type] || TYPE_LABELS.fanart;
 
     var img = "<img src=\"" + src + "\" alt=\"" + alt + "\" loading=\"lazy\">";
-    var thumbInner;
-    if (type === "screenshot") {
-      var captionAttr = caption ? " data-caption=\"" + caption + "\"" : "";
-      thumbInner = "<button type=\"button\" class=\"gallery-zoom\" data-src=\"" + src + "\" data-alt=\"" + alt + "\"" + captionAttr + " aria-label=\"" + alt + " を拡大表示\">" + img + "</button>";
-    } else if (url) {
-      thumbInner = "<a href=\"" + url + "\" class=\"gallery-link\" target=\"_blank\" rel=\"noopener\">" + img + "</a>";
-    } else {
-      thumbInner = img;
-    }
+    var captionAttr = caption ? " data-caption=\"" + caption + "\"" : "";
+    var urlAttr = url ? " data-url=\"" + url + "\"" : "";
+    var thumbInner = "<button type=\"button\" class=\"gallery-zoom\" data-src=\"" + src + "\" data-alt=\"" + alt + "\"" + captionAttr + urlAttr + " aria-label=\"" + alt + " を拡大表示\">" + img + "</button>";
 
     var badge = "<span class=\"gallery-badge gallery-badge-" + type + "\">" + label + "</span>";
     var captionHtml = "";
     if (caption) {
       captionHtml = url
-        ? "<a href=\"" + url + "\" class=\"gallery-caption-text\" target=\"_blank\" rel=\"noopener\">" + caption + "</a>"
+        ? "<a href=\"" + url + "\" class=\"gallery-caption-text\" target=\"_blank\" rel=\"noopener\"><span>" + caption + "</span>" + EXT_ICON_SVG + "</a>"
         : "<span class=\"gallery-caption-text\">" + caption + "</span>";
     }
 
@@ -156,6 +152,8 @@ function initScreenshotLightbox(grid) {
       "<div class=\"gallery-lightbox-backdrop\" data-lightbox-close></div>",
       "<div class=\"gallery-lightbox-panel\">",
       "  <button type=\"button\" class=\"gallery-lightbox-close\" data-lightbox-close aria-label=\"閉じる\">×</button>",
+      "  <button type=\"button\" class=\"gallery-lightbox-nav gallery-lightbox-prev\" data-lightbox-dir=\"-1\" aria-label=\"前の画像\">‹</button>",
+      "  <button type=\"button\" class=\"gallery-lightbox-nav gallery-lightbox-next\" data-lightbox-dir=\"1\" aria-label=\"次の画像\">›</button>",
       "  <figure class=\"gallery-lightbox-figure\">",
       "    <img class=\"gallery-lightbox-img\" src=\"\" alt=\"\">",
       "    <figcaption class=\"gallery-lightbox-caption\"></figcaption>",
@@ -163,34 +161,61 @@ function initScreenshotLightbox(grid) {
       "</div>",
     ].join("");
     document.body.appendChild(lightbox);
-
-    lightbox.addEventListener("click", function (e) {
-      if (e.target.closest("[data-lightbox-close]")) closeLightbox();
-    });
-
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && !lightbox.hidden) closeLightbox();
-    });
   }
 
   var lightboxImg = lightbox.querySelector(".gallery-lightbox-img");
   var lightboxCaption = lightbox.querySelector(".gallery-lightbox-caption");
+  var prevBtn = lightbox.querySelector(".gallery-lightbox-prev");
+  var nextBtn = lightbox.querySelector(".gallery-lightbox-next");
+  var closeBtn = lightbox.querySelector(".gallery-lightbox-close");
   var lastFocus = null;
+  var currentButtons = [];
+  var currentIndex = -1;
 
-  function openLightbox(src, alt, caption) {
-    lastFocus = document.activeElement;
+  function showAt(index) {
+    if (currentButtons.length === 0) return;
+    currentIndex = (index + currentButtons.length) % currentButtons.length;
+    var btn = currentButtons[currentIndex];
+    var src = btn.getAttribute("data-src") || "";
+    var alt = btn.getAttribute("data-alt") || "";
+    var caption = btn.getAttribute("data-caption") || "";
+    var url = btn.getAttribute("data-url") || "";
     lightboxImg.src = src;
     lightboxImg.alt = alt;
-    if (caption) {
-      lightboxCaption.textContent = caption;
+    lightboxCaption.replaceChildren();
+    if (caption || url) {
+      if (caption) {
+        var textSpan = document.createElement("span");
+        textSpan.textContent = caption;
+        lightboxCaption.appendChild(textSpan);
+      }
+      if (url) {
+        var link = document.createElement("a");
+        link.className = "gallery-lightbox-ext";
+        link.href = url;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.textContent = "作者のXを開く ↗";
+        lightboxCaption.appendChild(link);
+      }
       lightboxCaption.hidden = false;
     } else {
-      lightboxCaption.textContent = "";
       lightboxCaption.hidden = true;
     }
+    var hasMultiple = currentButtons.length > 1;
+    if (prevBtn) prevBtn.hidden = !hasMultiple;
+    if (nextBtn) nextBtn.hidden = !hasMultiple;
+  }
+
+  function openLightbox(btn) {
+    lastFocus = document.activeElement;
+    currentButtons = Array.prototype.slice.call(grid.querySelectorAll(".gallery-zoom"));
+    var idx = currentButtons.indexOf(btn);
+    if (idx < 0) idx = 0;
+    showAt(idx);
     lightbox.hidden = false;
     document.body.classList.add("gallery-lightbox-open");
-    lightbox.querySelector(".gallery-lightbox-close").focus();
+    closeBtn.focus();
   }
 
   function closeLightbox() {
@@ -200,9 +225,52 @@ function initScreenshotLightbox(grid) {
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
+  function trapTab(e) {
+    var focusables = Array.prototype.slice.call(
+      lightbox.querySelectorAll("button:not([hidden]):not([disabled]), a[href]:not([hidden])")
+    );
+    if (focusables.length < 2) return;
+    var first = focusables[0];
+    var last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+
+  lightbox.addEventListener("click", function (e) {
+    if (e.target.closest("[data-lightbox-close]")) {
+      closeLightbox();
+      return;
+    }
+    var navBtn = e.target.closest("[data-lightbox-dir]");
+    if (navBtn) {
+      showAt(currentIndex + Number(navBtn.getAttribute("data-lightbox-dir")));
+    }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (lightbox.hidden) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      closeLightbox();
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      showAt(currentIndex - 1);
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      showAt(currentIndex + 1);
+    } else if (e.key === "Tab") {
+      trapTab(e);
+    }
+  });
+
   grid.addEventListener("click", function (e) {
     var btn = e.target.closest(".gallery-zoom");
     if (!btn) return;
-    openLightbox(btn.getAttribute("data-src"), btn.getAttribute("data-alt"), btn.getAttribute("data-caption") || "");
+    openLightbox(btn);
   });
 }

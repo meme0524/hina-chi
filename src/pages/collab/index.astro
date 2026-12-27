@@ -1,7 +1,21 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { COLLAB_ASKS, COLLAB_FORMATS, COLLAB_NOTES } from "../../data/collab.js";
+import { SCHEDULE_SPECIALS } from "../../data/schedule.js";
 import "../../styles/collab.css";
+
+const pastCollabs = SCHEDULE_SPECIALS.filter((item) => item && item.type !== "event" && item.title)
+  .slice()
+  .sort((a, b) => b.date.localeCompare(a.date))
+  .slice(0, 4);
+
+const dmTemplate = [
+  "ひなーちさん、はじめまして！コラボのお誘いです。",
+  "",
+  "■ 企画の概要：",
+  "■ 日時の候補：",
+  "■ 参加してほしいこと：",
+].join("\n");
 ---
 <BaseLayout
   title="Collab"
@@ -10,7 +24,6 @@ import "../../styles/collab.css";
   <main>
     <div class="page-hero">
       <div class="container">
-        <p class="page-hero-label">Collab</p>
         <h1 class="page-hero-title">コラボのご案内</h1>
         <p class="page-hero-desc">呼んでくださるライバーさん向けに、参加できる配信内容をまとめています。</p>
       </div>
@@ -35,11 +48,28 @@ import "../../styles/collab.css";
           ))}
         </ul>
 
+        {pastCollabs.length > 0 && (
+          <section class="collab-section">
+            <h2>これまでのコラボ例</h2>
+            <ul class="collab-examples">
+              {pastCollabs.map((item) => (
+                <li class="collab-example-item">
+                  <span class="collab-example-date">{item.date.replace(/-/g, ".")}</span>
+                  <span class="collab-example-title">{item.title}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <section class="collab-section">
           <h2>参加の目安</h2>
           <ul class="collab-notes">
             {COLLAB_NOTES.map((note) => <li>{note}</li>)}
           </ul>
+          <p class="collab-schedule-link">
+            イベント期間や直近の予定は <a href="/#schedule">配信カレンダー</a> から確認できます。
+          </p>
         </section>
 
         <section class="collab-contact">
@@ -53,9 +83,28 @@ import "../../styles/collab.css";
           </ul>
           <div class="collab-actions">
             <a class="btn btn-primary" href="https://x.com/Hina_nachi" target="_blank" rel="noopener">Xで連絡する</a>
+            <button type="button" class="btn btn-outline" id="collab-copy-btn" data-template={dmTemplate}>
+              依頼テンプレートをコピー
+            </button>
           </div>
+          <p id="collab-copy-status" class="collab-copy-status" role="status" aria-live="polite"></p>
         </section>
       </div>
     </section>
   </main>
+  <script>
+    const copyBtn = document.getElementById("collab-copy-btn");
+    const statusEl = document.getElementById("collab-copy-status");
+    if (copyBtn && statusEl) {
+      copyBtn.addEventListener("click", async () => {
+        const text = copyBtn.getAttribute("data-template") || "";
+        try {
+          await navigator.clipboard.writeText(text);
+          statusEl.textContent = "依頼テンプレートをコピーしました。XのDMに貼り付けてお使いください。";
+        } catch {
+          statusEl.textContent = "コピーに失敗しました。上の3項目を参考にXのDMへご記入ください。";
+        }
+      });
+    }
+  </script>
 </BaseLayout>

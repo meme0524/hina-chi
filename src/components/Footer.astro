@@ -2,7 +2,18 @@
 import { SITE } from "../data/site.js";
 ---
 <footer class="footer">
-  <div class="container">
-    <p>&copy; {SITE.year} ひなーち · <span class="footer-hashtag">{SITE.hashtag}</span></p>
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <a href="/" class="footer-logo">hina-chi</a>
+      <p class="footer-copy">&copy; {SITE.year} ひなーち · <span class="footer-hashtag">{SITE.hashtag}</span></p>
+    </div>
+    <nav class="footer-nav" aria-label="フッターリンク">
+      <a href="/news/">お知らせ</a>
+      <a href="/collab/">コラボ案内</a>
+      <a href="/tools/roulette/">ルーレット</a>
+      <a href="/tools/dice/">サイコロ</a>
+      <a href="/tools/schedule/">予定作成</a>
+      <a href="/plans/">企画書（関係者向け）</a>
+    </nav>
   </div>
 </footer>

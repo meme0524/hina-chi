@@ -5,7 +5,6 @@ const faces = [2, 6, 10, 20];
 ---
 <ToolLayout title="サイコロ" description="配信で使えるサイコロ。2・6・10・20面から選べます。">
   <main class="stage">
-    <p class="stage-kicker">Dice</p>
     <h1 class="stage-title">サイコロ</h1>
     <div class="die-faces" role="group" aria-label="面の数">
       {faces.map((face) => (
@@ -14,9 +13,11 @@ const faces = [2, 6, 10, 20];
     </div>
     <p class="die-value" id="die" aria-live="polite">–</p>
     <button type="button" class="stage-btn" id="roll">振る</button>
+    <p class="stage-shortcut-hint">Space キーでも振れます</p>
     <p class="stage-links">
+      <a class="stage-back" href="/">トップページへ戻る</a>
       <a class="stage-back" href="/tools/roulette/">ルーレット</a>
-      <a class="stage-back" href="/plans/">企画一覧へ戻る</a>
+      <a class="stage-back" href="/plans/">企画書（関係者向け）</a>
     </p>
   </main>
   <script>
@@ -75,6 +76,9 @@ const faces = [2, 6, 10, 20];
     rollButton.addEventListener("click", roll);
     window.addEventListener("keydown", (event) => {
       if (event.code !== "Space" || event.repeat) return;
+      const target = event.target;
+      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLAnchorElement) return;
+      if (target instanceof HTMLButtonElement && target !== rollButton) return;
       event.preventDefault();
       roll();
     });

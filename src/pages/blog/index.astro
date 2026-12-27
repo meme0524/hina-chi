@@ -24,7 +24,6 @@ for (const post of posts) {
   <main>
     <div class="blog-hero">
       <div class="container">
-        <p class="blog-hero-label">Blog</p>
         <h1 class="blog-hero-title">ひなーちのブログ</h1>
         <p class="blog-hero-desc">配信のこと、日常のこと、つれづれなるままに。</p>
       </div>
@@ -32,21 +31,40 @@ for (const post of posts) {
 
     <section class="blog-section">
       <div class="container">
-        <div id="tag-filter" class="tag-filter">
+        <div class="blog-controls">
+          <div class="blog-search-wrap">
+            <label for="blog-search" class="blog-search-label">キーワード検索</label>
+            <input
+              id="blog-search"
+              class="blog-search-input"
+              type="search"
+              placeholder="タイトルや本文で絞り込む…"
+              autocomplete="off"
+            />
+          </div>
+          <p id="blog-count" class="blog-count" aria-live="polite">全 {rendered.length} 件</p>
+        </div>
+        <div id="tag-filter" class="tag-filter" role="group" aria-label="タグで絞り込む">
           <button class="tag-btn" type="button" data-tag="" aria-pressed="true">すべて</button>
           {tags.map((tag) => (
             <button class="tag-btn" type="button" data-tag={tag} aria-pressed="false">{tag}</button>
           ))}
         </div>
         <ul id="post-list" class="post-list">
-          {rendered.map((post, index) => (
+          {rendered.map((post) => (
             <li class="post-item" data-tags={post.data.tags.join(",")}>
-              <details open={index === 0}>
+              <details>
                 <summary class="post-toggle">
                   <span class="post-date">{post.data.date}</span>
-                  <span class="post-title">{post.data.title}</span>
-                  <a class="post-permalink" href={`/blog/p/${post.id}/`} title="この記事の個別ページを開く（SNS共有用リンク）">🔗</a>
-                  <span class="post-arrow">▶</span>
+                  <span class="post-title-wrap">
+                    <span class="post-title">{post.data.title}</span>
+                    {post.data.desc && <span class="post-excerpt">{post.data.desc}</span>}
+                  </span>
+                  <span class="post-arrow" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" fill="none">
+                      <path d="M6 3.5 11 8l-5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </span>
                 </summary>
                 <div class="post-body">
                   {post.data.tags.length > 0 && (
@@ -57,12 +75,20 @@ for (const post of posts) {
                   <div class="post-md">
                     <post.Content />
                   </div>
+                  <div class="post-body-actions">
+                    <a class="post-permalink-btn" href={`/blog/p/${post.id}/`}>
+                      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="M8.5 11.5 11.5 8.5M7 13a3 3 0 0 1 0-4.24l1.5-1.5a3 3 0 0 1 4.24 0M13 7a3 3 0 0 1 0 4.24l-1.5 1.5a3 3 0 0 1-4.24 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                      </svg>
+                      <span>この記事の個別ページを開く（共有用）</span>
+                    </a>
+                  </div>
                 </div>
               </details>
             </li>
           ))}
         </ul>
-        <p id="no-results" class="blog-empty" hidden>このタグの記事はまだありません。</p>
+        <p id="no-results" class="blog-empty" hidden>条件に一致する記事はありません。</p>
         <div class="load-more-wrap">
           <button id="load-more" class="load-more-btn" type="button" hidden>もっと見る</button>
         </div>

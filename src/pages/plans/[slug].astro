@@ -13,18 +13,23 @@ const { slug } = Astro.params;
   <main id="plans-app" data-plan-slug={slug}>
     <div class="page-hero">
       <div class="container">
-        <p class="page-hero-label">Plan</p>
         <h1 class="page-hero-title" id="plans-title">配信企画</h1>
-        <p class="page-hero-desc" id="plans-desc">パスワードを入れると内容を表示します。</p>
+        <p class="page-hero-desc" id="plans-desc">コラボ参加者・関係者向けの配信企画書ページです。パスワードを入れると内容を表示します。</p>
       </div>
     </div>
     <section class="page-section">
       <div class="container">
         <form id="plans-gate" class="plans-gate">
+          <p class="plans-gate-note">企画に参加する方向けの専用ページです。一般のリスナーの方は下のリンクから公開ページへお戻りください。</p>
           <label for="plans-password">パスワード</label>
-          <input id="plans-password" name="password" type="password" autocomplete="current-password" required />
+          <input id="plans-password" name="password" type="password" autocomplete="current-password" aria-describedby="plans-gate-error" required />
           <button class="btn btn-primary" type="submit">開く</button>
-          <p id="plans-gate-error" class="plans-gate-error" hidden>パスワードが違います。</p>
+          <p id="plans-gate-error" class="plans-gate-error" role="alert" hidden>パスワードが違います。共有されたパスワードをご確認のうえ再入力してください。</p>
+          <div class="plans-gate-links">
+            <a href="/">トップページへ戻る</a>
+            <a href="/tools/roulette/">ルーレット</a>
+            <a href="/tools/dice/">サイコロ</a>
+          </div>
         </form>
         <div id="plans-body" hidden></div>
       </div>

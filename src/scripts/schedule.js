@@ -5,6 +5,7 @@ import { SCHEDULE_REGULAR, SCHEDULE_SPECIALS } from "../data/schedule.js";
   var DEFAULT_END = "24:00";
   var viewYear = 0;
   var viewMonth = 0;
+  var selectedDateKey = "";
 
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -252,21 +253,89 @@ import { SCHEDULE_REGULAR, SCHEDULE_SPECIALS } from "../data/schedule.js";
     return label;
   }
 
+  function formatDateHeading(key) {
+    var d = parseDateKey(key);
+    return (d.getMonth() + 1) + "月" + d.getDate() + "日（" + DOW[d.getDay()] + "）";
+  }
+
+  function renderDayDetail(items, key) {
+    var detail = document.getElementById("schedule-day-detail");
+    if (!detail) return;
+    if (!key) {
+      detail.innerHTML = "";
+      return;
+    }
+    var dayItems = items.filter(function (item) { return coversDate(item, key); }).sort(compareDated);
+    var heading = "<p class=\"schedule-day-detail-date\">" + escapeHtml(formatDateHeading(key)) + "の予定</p>";
+    if (dayItems.length === 0) {
+      detail.innerHTML = heading +
+        "<p class=\"schedule-day-detail-empty\">特別配信・イベントの登録はありません（毎日 21:00〜 REALITY 定例配信）。</p>";
+      return;
+    }
+    var list = dayItems.map(function (item) {
+      var isEvent = item.type === "event" || (item.endDate && item.endDate > item.date);
+      var badge = isEvent
+        ? "<span class=\"schedule-detail-badge is-event\">イベント</span>"
+        : "<span class=\"schedule-detail-badge is-stream\">配信</span>";
+      var meta = [];
+      if (item.time) meta.push(item.time + "〜");
+      if (item.endDate && item.endDate > item.date) {
+        meta.push(formatMonthDay(parseDateKey(item.date)) + "〜" + formatMonthDay(parseDateKey(item.endDate)));
+      }
+      var metaHtml = meta.length ? "<span class=\"schedule-detail-meta\">" + escapeHtml(meta.join(" / ")) + "</span>" : "";
+      return "<li class=\"schedule-detail-item\">" +
+        badge +
+        "<div class=\"schedule-detail-body\">" +
+          metaHtml +
+          "<p class=\"schedule-detail-title\">" + escapeHtml(item.title) + "</p>" +
+        "</div>" +
+      "</li>";
+    }).join("");
+    detail.innerHTML = heading + "<ul class=\"schedule-detail-list\">" + list + "</ul>";
+  }
+
+  function pickDefaultDateKey(items, today) {
+    var monthPrefix = viewYear + "-" + pad(viewMonth) + "-";
+    if (selectedDateKey && selectedDateKey.indexOf(monthPrefix) === 0) {
+      return selectedDateKey;
+    }
+    if (today.indexOf(monthPrefix) === 0) {
+      return today;
+    }
+    var count = new Date(viewYear, viewMonth, 0).getDate();
+    for (var day = 1; day <= count; day++) {
+      var key = monthPrefix + pad(day);
+      if (items.some(function (item) { return coversDate(item, key); })) {
+        return key;
+      }
+    }
+    return monthPrefix + "01";
+  }
+
   function renderCalendar(items, today) {
     var label = document.getElementById("schedule-cal-label");
     var grid = document.getElementById("schedule-calendar-grid");
+    var emptyNote = document.getElementById("schedule-cal-empty-note");
+    var todayBtn = document.getElementById("schedule-cal-today");
     if (!grid || !viewYear || !viewMonth) return;
     if (label) label.textContent = viewYear + "年 " + viewMonth + "月";
+
+    var todayParts = today.split("-");
+    var isCurrentMonth = Number(todayParts[0]) === viewYear && Number(todayParts[1]) === viewMonth;
+    if (todayBtn) todayBtn.disabled = isCurrentMonth;
+
+    selectedDateKey = pickDefaultDateKey(items, today);
 
     var first = new Date(viewYear, viewMonth - 1, 1);
     var lead = (first.getDay() + 6) % 7;
     var count = new Date(viewYear, viewMonth, 0).getDate();
     var cells = lead + count;
     var tail = (7 - (cells % 7)) % 7;
-    var html = [];
+    var cellList = [];
+    var monthHasItems = false;
 
     for (var blank = 0; blank < lead; blank++) {
-      html.push("<div class=\"schedule-cal-day is-pad\" aria-hidden=\"true\"></div>");
+      cellList.push("<div class=\"schedule-cal-day is-pad\" role=\"gridcell\" aria-hidden=\"true\"></div>");
     }
 
     for (var day = 1; day <= count; day++) {
@@ -277,28 +346,53 @@ import { SCHEDULE_REGULAR, SCHEDULE_SPECIALS } from "../data/schedule.js";
       if (dow === 6) classes.push("is-sat");
       if (dow === 0) classes.push("is-sun");
       if (key === today) classes.push("is-today");
+      if (key === selectedDateKey) classes.push("is-selected");
       var dayItems = items.filter(function (item) { return coversDate(item, key); }).sort(compareDated);
+      if (dayItems.length > 0) {
+        classes.push("has-items");
+        monthHasItems = true;
+      }
       var labels = dayItems.map(eventLabel);
       var events = dayItems.map(function (item) {
         var text = eventLabel(item);
         var span = item.endDate && item.endDate > item.date;
         var cls = "schedule-cal-event" + (item.type === "event" ? " is-event" : "") + (span ? " is-span" : "");
-        return "<p class=\"" + cls + "\" title=\"" + escapeHtml(eventTitle(item)) + "\">" + escapeHtml(text) + "</p>";
+        return "<button type=\"button\" class=\"" + cls + "\" data-cal-date=\"" + key + "\" title=\"" + escapeHtml(eventTitle(item)) + "\">" + escapeHtml(text) + "</button>";
       }).join("");
-      var aria = viewMonth + "月" + day + "日" + (labels.length ? "、" + labels.join("、") : "");
-      html.push(
-        "<div class=\"" + classes.join(" ") + "\" role=\"gridcell\" aria-label=\"" + escapeHtml(aria) + "\">" +
-          "<span class=\"schedule-cal-num\">" + day + "</span>" +
-          events +
+      var dots = dayItems.length > 0
+        ? "<span class=\"schedule-cal-dots\" aria-hidden=\"true\">" +
+            dayItems.slice(0, 3).map(function (item) {
+              var isEv = item.type === "event" || (item.endDate && item.endDate > item.date);
+              return "<span class=\"schedule-cal-dot" + (isEv ? " is-event" : " is-stream") + "\"></span>";
+            }).join("") +
+            (dayItems.length > 3 ? "<span class=\"schedule-cal-dot-more\">+" + (dayItems.length - 3) + "</span>" : "") +
+          "</span>"
+        : "";
+      var aria = viewMonth + "月" + day + "日" + (labels.length ? "、" + labels.join("、") : "、特別予定なし");
+      var pressed = key === selectedDateKey ? "true" : "false";
+      cellList.push(
+        "<div class=\"" + classes.join(" ") + "\" data-cal-date=\"" + key + "\" role=\"gridcell\">" +
+          "<button type=\"button\" class=\"schedule-cal-day-btn\" data-cal-date=\"" + key + "\" aria-pressed=\"" + pressed + "\" aria-label=\"" + escapeHtml(aria) + "\">" +
+            "<span class=\"schedule-cal-num\">" + day + "</span>" +
+            dots +
+          "</button>" +
+          "<div class=\"schedule-cal-events\">" + events + "</div>" +
         "</div>"
       );
     }
 
     for (var pad = 0; pad < tail; pad++) {
-      html.push("<div class=\"schedule-cal-day is-pad\" aria-hidden=\"true\"></div>");
+      cellList.push("<div class=\"schedule-cal-day is-pad\" role=\"gridcell\" aria-hidden=\"true\"></div>");
     }
 
-    grid.innerHTML = html.join("");
+    var rows = [];
+    for (var r = 0; r < cellList.length; r += 7) {
+      rows.push("<div class=\"schedule-cal-row\" role=\"row\">" + cellList.slice(r, r + 7).join("") + "</div>");
+    }
+
+    grid.innerHTML = rows.join("");
+    if (emptyNote) emptyNote.hidden = monthHasItems;
+    renderDayDetail(items, selectedDateKey);
   }
 
   function shiftMonth(delta) {
@@ -319,6 +413,9 @@ import { SCHEDULE_REGULAR, SCHEDULE_SPECIALS } from "../data/schedule.js";
     var result = getNextStreamMessage(now, regular, specials, streams);
     el.textContent = result.text;
     box.classList.toggle("next-stream-live", result.live);
+    if (typeof window.__SET_HEADER_LIVE__ === "function") {
+      window.__SET_HEADER_LIVE__(result.live);
+    }
   }
 
   function paintCalendar() {
@@ -339,15 +436,38 @@ import { SCHEDULE_REGULAR, SCHEDULE_SPECIALS } from "../data/schedule.js";
 
     var prev = document.getElementById("schedule-cal-prev");
     var next = document.getElementById("schedule-cal-next");
+    var todayBtn = document.getElementById("schedule-cal-today");
+    var grid = document.getElementById("schedule-calendar-grid");
     if (prev) {
       prev.addEventListener("click", function () {
+        selectedDateKey = "";
         shiftMonth(-1);
         paintCalendar();
       });
     }
     if (next) {
       next.addEventListener("click", function () {
+        selectedDateKey = "";
         shiftMonth(1);
+        paintCalendar();
+      });
+    }
+    if (todayBtn) {
+      todayBtn.addEventListener("click", function () {
+        var current = getJSTDate();
+        viewYear = current.getFullYear();
+        viewMonth = current.getMonth() + 1;
+        selectedDateKey = dateKey(current);
+        paintCalendar();
+      });
+    }
+    if (grid) {
+      grid.addEventListener("click", function (event) {
+        var target = event.target.closest("[data-cal-date]");
+        if (!target) return;
+        var nextKey = target.getAttribute("data-cal-date");
+        if (!nextKey || nextKey === selectedDateKey) return;
+        selectedDateKey = nextKey;
         paintCalendar();
       });
     }

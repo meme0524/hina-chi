@@ -22,7 +22,17 @@ function el(tag, className, text) {
   return node;
 }
 
-function renderList(plans, body) {
+function createLockButton(onLock) {
+  const lockBtn = el("button", "plan-lock-btn", "企画ページをロックする");
+  lockBtn.type = "button";
+  lockBtn.addEventListener("click", onLock);
+  return lockBtn;
+}
+
+function renderList(plans, body, onLock) {
+  const toolbar = el("div", "plan-toolbar");
+  toolbar.append(createLockButton(onLock));
+
   const list = el("ul", "plan-list");
   for (const plan of plans) {
     const link = el("a", "plan-card");
@@ -51,12 +61,14 @@ function renderList(plans, body) {
   dice.href = "/tools/dice/";
   links.append(roulette, dice);
   tools.append(links);
-  body.replaceChildren(list, tools);
+  body.replaceChildren(toolbar, list, tools);
 }
 
-function renderDetail(plan, body) {
+function renderDetail(plan, body, onLock) {
+  const toolbar = el("div", "plan-toolbar");
   const back = el("a", "plan-back", "← 企画一覧へ戻る");
   back.href = "/plans/";
+  toolbar.append(back, createLockButton(onLock));
 
   const meta = el("div", "plan-meta");
   meta.append(el("span", "", `所要時間 ${plan.duration}`), el("span", "", `人数 ${plan.players}`));
@@ -100,7 +112,7 @@ function renderDetail(plan, body) {
   dice.href = "/tools/dice/";
   actions.append(dice);
 
-  body.replaceChildren(back, meta, stepsSection, coinsSection, rulesSection, actions);
+  body.replaceChildren(toolbar, meta, stepsSection, coinsSection, rulesSection, actions);
 }
 
 export function openPlans(root) {
@@ -112,6 +124,23 @@ export function openPlans(root) {
   const desc = root.querySelector("#plans-desc");
   const slug = root.dataset.planSlug || "";
 
+  const defaultTitle = title.textContent;
+  const defaultDesc = desc.textContent;
+
+  function lock() {
+    sessionStorage.removeItem(SESSION_KEY);
+    body.hidden = true;
+    body.replaceChildren();
+    gate.hidden = false;
+    title.textContent = defaultTitle;
+    desc.textContent = defaultDesc;
+    document.title = "Plans | ひなーち";
+    input.value = "";
+    error.hidden = true;
+    input.removeAttribute("aria-invalid");
+    input.focus();
+  }
+
   async function reveal() {
     const { PLANS, getPlan } = await import("../data/plans.js");
     gate.hidden = true;
@@ -119,20 +148,24 @@ export function openPlans(root) {
     if (!slug) {
       title.textContent = "配信企画";
       desc.textContent = "進め方とコイン設定をまとめています。配信中に使うツールは各企画から開けます。";
-      renderList(PLANS, body);
+      renderList(PLANS, body, lock);
       return;
     }
     const plan = getPlan(slug);
     if (!plan) {
       title.textContent = "配信企画";
       desc.textContent = "この企画は見つかりませんでした。";
-      body.replaceChildren();
+      const toolbar = el("div", "plan-toolbar");
+      const back = el("a", "plan-back", "← 企画一覧へ戻る");
+      back.href = "/plans/";
+      toolbar.append(back, createLockButton(lock));
+      body.replaceChildren(toolbar);
       return;
     }
     title.textContent = plan.title;
     desc.textContent = plan.summary;
     document.title = `${plan.title} | ひなーち`;
-    renderDetail(plan, body);
+    renderDetail(plan, body, lock);
   }
 
   async function unlock(password) {

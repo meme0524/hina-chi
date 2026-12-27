@@ -2,34 +2,59 @@
 const pathname = Astro.url.pathname;
 
 const links = [
-  { href: "/#about", label: "About" },
-  { href: "/gallery/", label: "Gallery", match: "/gallery/" },
-  { href: "/#schedule", label: "Schedule" },
-  { href: "/news/", label: "News", match: "/news/" },
-  { href: "/events/", label: "Events", match: "/events/" },
-  { href: "/plans/", label: "Plans", match: "/plans/" },
-  { href: "/collab/", label: "Collab", match: "/collab/" },
-  { href: "/#works", label: "Works" },
-  { href: "/blog/", label: "Blog", match: "/blog/" },
-  { href: "/#links", label: "Links" },
+  { href: "/#about", label: "プロフィール" },
+  { href: "/events/", label: "実績", match: "/events/" },
+  { href: "/gallery/", label: "ギャラリー", match: "/gallery/" },
+  { href: "/blog/", label: "ブログ", match: "/blog/" },
+  { href: "/collab/", label: "コラボ", match: "/collab/" },
 ];
 
-function isCurrent(href, match) {
-  if (match === "/blog/") return pathname === "/blog/" || pathname.startsWith("/blog/");
-  if (match) return pathname === match || pathname.startsWith(match);
-  return false;
+const drawerExtraLinks = [
+  { href: "/news/", label: "お知らせ一覧", match: "/news/" },
+  { href: "/tools/roulette/", label: "ルーレット", match: "/tools/roulette/" },
+  { href: "/tools/dice/", label: "サイコロ", match: "/tools/dice/" },
+  { href: "/plans/", label: "配信企画書（関係者向け）", match: "/plans/" },
+];
+
+function isCurrent(match) {
+  if (!match) return false;
+  return pathname === match || pathname.startsWith(match);
 }
 ---
 <header class="header">
   <div class="container header-inner">
-    <a href="/" class="logo">hina-chi</a>
-    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="メニュー">
-      <span class="nav-toggle-bars" aria-hidden="true"></span>
-    </button>
-    <nav id="site-nav" class="nav">
-      {links.map(({ href, label, match }) => (
-        <a href={href} aria-current={isCurrent(href, match) ? "page" : undefined}>{label}</a>
-      ))}
+    <a href="/" class="logo" aria-label="hina-chi トップページ">
+      <span class="logo-word">hina-chi</span>
+      <span class="logo-sub">ひなーち OFFICIAL SITE</span>
+    </a>
+
+    <nav id="site-nav" class="nav" aria-label="メインナビゲーション">
+      <div class="nav-primary">
+        {links.map(({ href, label, match }) => (
+          <a href={href} aria-current={isCurrent(match) ? "page" : undefined}>{label}</a>
+        ))}
+      </div>
+      <div class="nav-drawer-extra" aria-label="その他のページ・配信ツール">
+        <p class="nav-drawer-heading">その他・配信ツール</p>
+        {drawerExtraLinks.map(({ href, label, match }) => (
+          <a href={href} aria-current={isCurrent(match) ? "page" : undefined}>{label}</a>
+        ))}
+      </div>
     </nav>
+
+    <div class="header-right">
+      <a href="/#schedule" id="header-onair" class="header-onair" aria-label="毎日21時の配信予定を見る">
+        <svg class="header-onair-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.8" />
+          <path d="M8 4.8V8l2.2 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span class="header-onair-dot" aria-hidden="true"></span>
+        <span class="header-onair-full">毎日 21:00 配信</span>
+        <span class="header-onair-short">毎日 21:00</span>
+      </a>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="メニュー">
+        <span class="nav-toggle-bars" aria-hidden="true"></span>
+      </button>
+    </div>
   </div>
 </header>
