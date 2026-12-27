@@ -68,3 +68,7 @@ dist/
 **/.impeccable/live/*.png
 .agent/skills/impeccable/scripts/bin/
 # impeccable-ignore-end
+
+# impeccable 参考・承認コンプ画像（リポジトリ追跡外）
+.impeccable/build/
+.impeccable/reference/
